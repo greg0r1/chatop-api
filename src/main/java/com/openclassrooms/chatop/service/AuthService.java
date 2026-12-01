@@ -22,7 +22,6 @@ public class AuthService {
             throw new EmailAlreadyUsedException();
         }
 
-        passwordEncoder.encode(registerRequest.password());
         User user = new User();
         user.setEmail(registerRequest.email());
         user.setPassword(passwordEncoder.encode(registerRequest.password()));
