@@ -10,13 +10,27 @@ import org.springframework.stereotype.Service;
 public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
-    public User register(String name, String email, String rawPassword) {
+    /**
+     * Registers a new user and returns a signed JWT for them.
+     * <p>
+     * The email is trimmed before use, and the password is stored as a bcrypt hash,
+     * never in clear text. The token is generated from the id given by the database.
+     *
+     * @param name        the display name of the user
+     * @param email       the email of the user, which must not be used by another account
+     * @param rawPassword the password as typed by the user, before hashing
+     * @return the token in its compact form, ready to be sent as a Bearer token
+     * @throws EmailAlreadyUsedException if an account already uses this email
+     */
+    public String register(String name, String email, String rawPassword) {
         final String emailTrimmed = email.trim();
 
         if (userRepository.existsByEmail(emailTrimmed)) {
@@ -27,7 +41,8 @@ public class AuthService {
         user.setEmail(emailTrimmed);
         user.setPassword(passwordEncoder.encode(rawPassword));
         user.setName(name);
+        final User savedUser = userRepository.save(user);
 
-        return userRepository.save(user);
+        return jwtService.generateToken(savedUser.getUserId());
     }
 }
