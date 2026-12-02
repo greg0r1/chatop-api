@@ -1,6 +1,5 @@
 package com.openclassrooms.chatop.service;
 
-import com.openclassrooms.chatop.dto.RegisterRequest;
 import com.openclassrooms.chatop.exception.EmailAlreadyUsedException;
 import com.openclassrooms.chatop.model.User;
 import com.openclassrooms.chatop.repository.UserRepository;
@@ -17,15 +16,17 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User register(RegisterRequest registerRequest) {
-        if (userRepository.existsByEmail(registerRequest.email())) {
+    public User register(String name, String email, String rawPassword) {
+        final String emailTrimmed = email.trim();
+
+        if (userRepository.existsByEmail(emailTrimmed)) {
             throw new EmailAlreadyUsedException();
         }
 
         User user = new User();
-        user.setEmail(registerRequest.email());
-        user.setPassword(passwordEncoder.encode(registerRequest.password()));
-        user.setName(registerRequest.name());
+        user.setEmail(emailTrimmed);
+        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setName(name);
 
         return userRepository.save(user);
     }
