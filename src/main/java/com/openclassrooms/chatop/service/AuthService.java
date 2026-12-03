@@ -44,7 +44,7 @@ public class AuthService {
         user.setName(name);
         final User savedUser = userRepository.save(user);
 
-        return jwtService.generateToken(savedUser.getUserId());
+        return jwtService.generateToken(savedUser.getId());
     }
 
     /**
@@ -67,6 +67,6 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
-        return jwtService.generateToken(user.getUserId());
+        return jwtService.generateToken(user.getId());
     }
 }
