@@ -1,6 +1,7 @@
 package com.openclassrooms.chatop.service;
 
 import com.openclassrooms.chatop.exception.EmailAlreadyUsedException;
+import com.openclassrooms.chatop.exception.InvalidCredentialsException;
 import com.openclassrooms.chatop.model.User;
 import com.openclassrooms.chatop.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -44,5 +45,28 @@ public class AuthService {
         final User savedUser = userRepository.save(user);
 
         return jwtService.generateToken(savedUser.getUserId());
+    }
+
+    /**
+     * Finds the user by the given email, then generates a token from the user's id and returns it.
+     * <p>
+     * The email is trimmed before the lookup, and the password is checked against the stored
+     * bcrypt hash. Both an unknown email and a wrong password are reported the same way,
+     * so that a caller cannot tell which of the two failed.
+     *
+     * @param email       the email of the user
+     * @param rawPassword the password as typed by the user, before hashing
+     * @return the token in its compact form, ready to be sent as a Bearer token
+     * @throws InvalidCredentialsException if no account matches the email address, or if the password does not match
+     */
+    public String login(String email, String rawPassword) {
+        final String emailTrimmed = email.trim();
+        User user = userRepository.findByEmail(emailTrimmed).orElseThrow(InvalidCredentialsException::new);
+
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+            throw new InvalidCredentialsException();
+        }
+
+        return jwtService.generateToken(user.getUserId());
     }
 }
