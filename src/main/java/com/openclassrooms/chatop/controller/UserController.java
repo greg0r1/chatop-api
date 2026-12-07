@@ -1,6 +1,5 @@
 package com.openclassrooms.chatop.controller;
 
-import com.openclassrooms.chatop.dto.RentalsResponse;
 import com.openclassrooms.chatop.dto.UserResponse;
 import com.openclassrooms.chatop.routes.ApiRoutes;
 import com.openclassrooms.chatop.service.UserService;
@@ -30,6 +29,6 @@ public class UserController {
      */
     @GetMapping(ApiRoutes.Users.BY_ID)
     public UserResponse getUser(@PathVariable Integer id) {
-        return UserResponse.from(userService.getById(id));
+        return UserResponse.from(userService.getUser(id));
     }
 }

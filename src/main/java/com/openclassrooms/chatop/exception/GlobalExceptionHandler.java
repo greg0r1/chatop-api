@@ -18,7 +18,9 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** Responds with 400 when the email is already used by another account. */
+    /**
+     * Responds with 400 when the email is already used by another account.
+     */
     @ExceptionHandler(EmailAlreadyUsedException.class)
     public ResponseEntity<ErrorResponse> handleEmailUsed(EmailAlreadyUsedException ex) {
         return ResponseEntity
@@ -26,7 +28,9 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
-    /** Responds with 401 when the email or the password is wrong. */
+    /**
+     * Responds with 401 when the email or the password is wrong.
+     */
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex) {
         return ResponseEntity
@@ -34,7 +38,9 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
-    /** Responds with 404 when the requested user does not exist. */
+    /**
+     * Responds with 404 when the requested user does not exist.
+     */
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
         return ResponseEntity
@@ -42,7 +48,19 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
-    /** Responds with 400 and the first error message of each invalid field of the request body. */
+    /**
+     * Responds with 404 when the requested rental does not exist.
+     */
+    @ExceptionHandler(RentalNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRentalNotFound(RentalNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    /**
+     * Responds with 400 and the first error message of each invalid field of the request body.
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
@@ -52,7 +70,9 @@ public class GlobalExceptionHandler {
                 .body(errors);
     }
 
-    /** Responds with 400 when the request body is missing or is not valid JSON. */
+    /**
+     * Responds with 400 when the request body is missing or is not valid JSON.
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex) {
         return ResponseEntity

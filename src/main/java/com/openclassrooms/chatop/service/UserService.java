@@ -23,7 +23,7 @@ public class UserService {
      * @return the matching user
      * @throws UserNotFoundException if no user has this identifier
      */
-    public User getById(Integer userId) {
+    public User getUser(Integer userId) {
         return userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
     }
 }

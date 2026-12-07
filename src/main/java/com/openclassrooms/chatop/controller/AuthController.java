@@ -71,6 +71,6 @@ public class AuthController {
     @GetMapping(ApiRoutes.Auth.ME)
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
         Integer id = Integer.parseInt(jwt.getSubject());
-        return UserResponse.from(userService.getById(id));
+        return UserResponse.from(userService.getUser(id));
     }
 }
