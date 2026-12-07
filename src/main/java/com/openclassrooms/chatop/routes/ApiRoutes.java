@@ -33,4 +33,27 @@ public final class ApiRoutes {
         private Public() {
         }
     }
+
+    public static final class Rentals {
+        private static final String BASE = "/api/rentals";
+        public static final String ROOT = BASE;               // GET (list) and POST
+        public static final String BY_ID = BASE + "/{id}";    // GET (detail) and PUT
+
+        private Rentals() {
+        }
+    }
+
+    public static final class Users {
+        public static final String BY_ID = "/api/user/{id}";
+
+        private Users() {
+        }
+    }
+
+    public static final class Messages {
+        public static final String ROOT = "/api/messages";
+
+        private Messages() {
+        }
+    }
 }
