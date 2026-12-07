@@ -4,6 +4,7 @@ import com.openclassrooms.chatop.dto.LoginRequest;
 import com.openclassrooms.chatop.dto.RegisterRequest;
 import com.openclassrooms.chatop.dto.TokenResponse;
 import com.openclassrooms.chatop.dto.UserResponse;
+import com.openclassrooms.chatop.routes.ApiRoutes;
 import com.openclassrooms.chatop.service.AuthService;
 import com.openclassrooms.chatop.service.UserService;
 import jakarta.validation.Valid;
@@ -12,7 +13,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
  * account creation, login and retrieval of the authenticated user.
  */
 @RestController
-@RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService authService;
     private final UserService userService;
@@ -39,7 +38,7 @@ public class AuthController {
      * @param request the name, email and password of the user to create
      * @return the JWT to send back as a Bearer token in the Authorization header
      */
-    @PostMapping("/register")
+    @PostMapping(ApiRoutes.Auth.REGISTER)
     public TokenResponse register(@Valid @RequestBody RegisterRequest request) {
         final String token = authService.register(request.name(), request.email(), request.password());
         return new TokenResponse(token);
@@ -54,7 +53,7 @@ public class AuthController {
      * @param request the email and password of the user
      * @return the JWT to send back as a Bearer token in the Authorization header
      */
-    @PostMapping("/login")
+    @PostMapping(ApiRoutes.Auth.LOGIN)
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         final String token = authService.login(request.email(), request.password());
         return new TokenResponse(token);
@@ -69,10 +68,9 @@ public class AuthController {
      * @param jwt the validated JWT of the current request, injected by Spring Security
      * @return the public view of the user, without the password
      */
-    @GetMapping("/me")
+    @GetMapping(ApiRoutes.Auth.ME)
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
-        Integer id = Integer.parseInt((jwt.getSubject()));
-
+        Integer id = Integer.parseInt(jwt.getSubject());
         return UserResponse.from(userService.getById(id));
     }
 }
