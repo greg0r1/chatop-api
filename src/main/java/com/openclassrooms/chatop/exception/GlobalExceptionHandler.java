@@ -4,12 +4,10 @@ import com.openclassrooms.chatop.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Translates exceptions raised by the controllers and services into HTTP responses,
@@ -79,15 +77,21 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Responds with 400 and the first error message of each invalid field of the request body.
+     * Responds with 400 and the first validation error of the request, as "field: reason".
+     * A value that cannot be converted to the expected type gets a generic message.
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getFieldErrors().forEach((fieldError) -> errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage()));
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+        FieldError fieldError = ex.getBindingResult().getFieldErrors().getFirst();
+        String reason;
+        if (fieldError.isBindingFailure()) {
+            reason = "invalid value";
+        } else {
+            reason = fieldError.getDefaultMessage();
+        }
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(errors);
+                .body(new ErrorResponse(fieldError.getField() + ": " + reason));
     }
 
     /**
