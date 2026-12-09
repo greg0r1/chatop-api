@@ -2,6 +2,7 @@ package com.openclassrooms.chatop.service;
 
 import com.openclassrooms.chatop.exception.ImageStorageException;
 import com.openclassrooms.chatop.exception.InvalidImageException;
+import com.openclassrooms.chatop.exception.RentalAccessDeniedException;
 import com.openclassrooms.chatop.exception.RentalNotFoundException;
 import com.openclassrooms.chatop.model.Rental;
 import com.openclassrooms.chatop.repository.RentalRepository;
@@ -66,6 +67,31 @@ public class RentalService {
         rental.setDescription(description);
         rental.setPictureUrl(pictureUrl);
         rental.setOwnerId(ownerId);
+        rentalRepository.save(rental);
+    }
+
+    /**
+     * Updates the name, surface, price and description of a rental.
+     * The picture and the owner are not modified.
+     *
+     * @param rentalId    the identifier of the rental to update
+     * @param name        the new name of the rental
+     * @param surface     the new surface of the rental
+     * @param price       the new price of the rental
+     * @param description the new description of the rental
+     * @param userId      the identifier of the user who requests the update
+     * @throws RentalNotFoundException     if no rental has this identifier
+     * @throws RentalAccessDeniedException if the user does not own the rental
+     */
+    public void updateRental(int rentalId, String name, BigDecimal surface, BigDecimal price, String description, int userId) {
+        Rental rental = getRental(rentalId);
+        if (rental.getOwnerId() != userId) {
+            throw new RentalAccessDeniedException();
+        }
+        rental.setName(name);
+        rental.setSurface(surface);
+        rental.setPrice(price);
+        rental.setDescription(description);
         rentalRepository.save(rental);
     }
 }

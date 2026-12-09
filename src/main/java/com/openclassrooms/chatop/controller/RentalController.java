@@ -3,6 +3,7 @@ package com.openclassrooms.chatop.controller;
 import com.openclassrooms.chatop.dto.ConfirmationResponse;
 import com.openclassrooms.chatop.dto.RentalRequest;
 import com.openclassrooms.chatop.dto.RentalResponse;
+import com.openclassrooms.chatop.dto.RentalUpdateRequest;
 import com.openclassrooms.chatop.dto.RentalsResponse;
 import com.openclassrooms.chatop.routes.ApiRoutes;
 import com.openclassrooms.chatop.service.RentalService;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -23,8 +25,9 @@ import java.util.List;
  */
 @RestController
 public class RentalController {
-    private final RentalService rentalService;
     private static final String RENTAL_CREATED = "Rental created !";
+    private static final String RENTAL_UPDATED = "Rental updated !";
+    private final RentalService rentalService;
 
     public RentalController(RentalService rentalService) {
         this.rentalService = rentalService;
@@ -72,5 +75,24 @@ public class RentalController {
         int ownerId = Integer.parseInt(jwt.getSubject());
         rentalService.createRental(request.name(), request.surface(), request.price(), request.description(), request.picture(), ownerId);
         return new ConfirmationResponse(RENTAL_CREATED);
+    }
+
+    /**
+     * Updates a rental (PUT "/api/rentals/{id}"), sent as multipart form data.
+     * <p>
+     * Only the owner can update a rental. Responds with 200 on success, 400 if the request is invalid,
+     * 401 if the token is missing or invalid, 403 if the user does not own the rental,
+     * or 404 if no rental has this identifier.
+     *
+     * @param id      the identifier of the rental
+     * @param jwt     the validated JWT of the current request, injected by Spring Security
+     * @param request the new name, surface, price and description of the rental
+     * @return a confirmation message
+     */
+    @PutMapping(value = ApiRoutes.Rentals.BY_ID, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ConfirmationResponse updateRental(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt, @Valid @ModelAttribute RentalUpdateRequest request) {
+        int userId = Integer.parseInt(jwt.getSubject());
+        rentalService.updateRental(id, request.name(), request.surface(), request.price(), request.description(), userId);
+        return new ConfirmationResponse(RENTAL_UPDATED);
     }
 }

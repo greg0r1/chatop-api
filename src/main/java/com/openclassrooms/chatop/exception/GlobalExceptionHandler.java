@@ -103,4 +103,14 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse("Invalid or missing request body"));
     }
+
+    /**
+     * Responds with 403 when the authenticated user does not own the rental.
+     */
+    @ExceptionHandler(RentalAccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(RentalAccessDeniedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
 }

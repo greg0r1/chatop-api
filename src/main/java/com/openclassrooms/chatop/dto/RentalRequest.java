@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * The owner is not read from the body: it is always the authenticated user.
  */
 public record RentalRequest(
-        @NotBlank @Size(max = 2000) String name,
+        @NotBlank @Size(max = 255) String name,
         @NotNull @Positive BigDecimal surface,
         @NotNull @Positive BigDecimal price,
         @NotBlank @Size(max = 2000) String description,
