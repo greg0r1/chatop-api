@@ -20,3 +20,4 @@ target/
 *.iml
 *.ipr
 uploads/
+.DS_Store
