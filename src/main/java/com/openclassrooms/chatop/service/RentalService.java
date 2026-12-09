@@ -1,10 +1,14 @@
 package com.openclassrooms.chatop.service;
 
+import com.openclassrooms.chatop.exception.ImageStorageException;
+import com.openclassrooms.chatop.exception.InvalidImageException;
 import com.openclassrooms.chatop.exception.RentalNotFoundException;
 import com.openclassrooms.chatop.model.Rental;
 import com.openclassrooms.chatop.repository.RentalRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -13,9 +17,11 @@ import java.util.List;
 @Service
 public class RentalService {
     private final RentalRepository rentalRepository;
+    private final FileStorageService fileStorageService;
 
-    public RentalService(RentalRepository rentalRepository) {
+    public RentalService(RentalRepository rentalRepository, FileStorageService fileStorageService) {
         this.rentalRepository = rentalRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     /**
@@ -36,5 +42,30 @@ public class RentalService {
      */
     public Rental getRental(Integer id) {
         return rentalRepository.findById(id).orElseThrow(RentalNotFoundException::new);
+    }
+
+    /**
+     * Creates a rental with its picture. The picture is validated and stored first,
+     * so that no rental is saved with an invalid picture.
+     *
+     * @param name        the name of the rental
+     * @param surface     the surface of the rental
+     * @param price       the price of the rental
+     * @param description the description of the rental
+     * @param file        the picture of the rental
+     * @param ownerId     the identifier of the user who owns the rental
+     * @throws InvalidImageException if the picture is missing, empty or is not an image
+     * @throws ImageStorageException if the picture cannot be written
+     */
+    public void createRental(String name, BigDecimal surface, BigDecimal price, String description, MultipartFile file, int ownerId) {
+        String pictureUrl = fileStorageService.store(file);
+        Rental rental = new Rental();
+        rental.setName(name);
+        rental.setSurface(surface);
+        rental.setPrice(price);
+        rental.setDescription(description);
+        rental.setPictureUrl(pictureUrl);
+        rental.setOwnerId(ownerId);
+        rentalRepository.save(rental);
     }
 }

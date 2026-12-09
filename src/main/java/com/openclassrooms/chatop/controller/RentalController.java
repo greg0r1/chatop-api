@@ -1,11 +1,19 @@
 package com.openclassrooms.chatop.controller;
 
+import com.openclassrooms.chatop.dto.ConfirmationResponse;
+import com.openclassrooms.chatop.dto.RentalRequest;
 import com.openclassrooms.chatop.dto.RentalResponse;
 import com.openclassrooms.chatop.dto.RentalsResponse;
 import com.openclassrooms.chatop.routes.ApiRoutes;
 import com.openclassrooms.chatop.service.RentalService;
+import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -16,6 +24,7 @@ import java.util.List;
 @RestController
 public class RentalController {
     private final RentalService rentalService;
+    private static final String RENTAL_CREATED = "Rental created !";
 
     public RentalController(RentalService rentalService) {
         this.rentalService = rentalService;
@@ -46,5 +55,22 @@ public class RentalController {
     @GetMapping(ApiRoutes.Rentals.BY_ID)
     public RentalResponse getRental(@PathVariable Integer id) {
         return RentalResponse.from(rentalService.getRental(id));
+    }
+
+    /**
+     * Creates a rental (POST "/api/rentals"), sent as multipart form data.
+     * <p>
+     * The owner is the authenticated user. Responds with 200 on success,
+     * 400 if the request or the picture is invalid, or 401 if the token is missing or invalid.
+     *
+     * @param jwt     the validated JWT of the current request, injected by Spring Security
+     * @param request the name, surface, price, description and picture of the rental
+     * @return a confirmation message
+     */
+    @PostMapping(value = ApiRoutes.Rentals.ROOT, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ConfirmationResponse createRental(@AuthenticationPrincipal Jwt jwt, @Valid @ModelAttribute RentalRequest request) {
+        int ownerId = Integer.parseInt(jwt.getSubject());
+        rentalService.createRental(request.name(), request.surface(), request.price(), request.description(), request.picture(), ownerId);
+        return new ConfirmationResponse(RENTAL_CREATED);
     }
 }
