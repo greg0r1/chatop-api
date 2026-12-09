@@ -34,6 +34,13 @@ public final class ApiRoutes {
         }
     }
 
+    public static final class Uploads {
+        public static final String ROOT = "/uploads";
+
+        private Uploads() {
+        }
+    }
+
     public static final class Rentals {
         private static final String BASE = "/api/rentals";
         public static final String ROOT = BASE;               // GET (list) and POST

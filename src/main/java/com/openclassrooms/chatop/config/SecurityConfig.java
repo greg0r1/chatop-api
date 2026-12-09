@@ -81,17 +81,12 @@ public class SecurityConfig {
         http
                 // CSRF protection targets browser sessions based on cookies; the API is stateless
                 // and authenticates with a Bearer token sent in a header, so it is not needed.
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, ApiRoutes.Auth.REGISTER, ApiRoutes.Auth.LOGIN).permitAll()
-                        .requestMatchers(ApiRoutes.Public.SWAGGER_UI_HTML, ApiRoutes.Public.SWAGGER_UI, ApiRoutes.Public.API_DOCS).permitAll()
-                        // Errors are dispatched internally to "/error": without this rule,
-                        // an error such as a 404 would itself be rejected with a 401.
-                        .requestMatchers(ApiRoutes.Public.ERROR).permitAll()
-                        .anyRequest().authenticated()
-                )
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                .csrf(AbstractHttpConfigurer::disable).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.POST, ApiRoutes.Auth.REGISTER, ApiRoutes.Auth.LOGIN).permitAll()
+                .requestMatchers(ApiRoutes.Public.SWAGGER_UI_HTML, ApiRoutes.Public.SWAGGER_UI, ApiRoutes.Public.API_DOCS, ApiRoutes.Uploads.ROOT + "/**").permitAll()
+                 // Errors are dispatched internally to "/error": without this rule,
+                 // an error such as a 404 would itself be rejected with a 401.
+                .requestMatchers(ApiRoutes.Public.ERROR).permitAll().anyRequest().authenticated()).oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
 
         return http.build();
     }

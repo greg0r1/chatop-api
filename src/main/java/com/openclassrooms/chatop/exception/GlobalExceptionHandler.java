@@ -29,6 +29,26 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Responds with 400 when the image is invalid.
+     */
+    @ExceptionHandler(InvalidImageException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidImage(InvalidImageException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    /**
+     * Responds with 500 when the picture cannot be written on the disk.
+     */
+    @ExceptionHandler(ImageStorageException.class)
+    public ResponseEntity<ErrorResponse> handleImageStorage(ImageStorageException ex) {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    /**
      * Responds with 401 when the email or the password is wrong.
      */
     @ExceptionHandler(InvalidCredentialsException.class)
