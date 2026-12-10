@@ -85,7 +85,7 @@ public class RentalController {
      * Creates a rental (POST "/api/rentals"), sent as multipart form data.
      * <p>
      * The owner is the authenticated user. Responds with 200 on success,
-     * 400 if the request or the picture is invalid, 401 if the token is missing or invalid,
+     * 400 if the request or the picture is invalid, 401 if the token is missing or invalid, 413 if image is too large
      * or 500 if the picture cannot be stored.
      *
      * @param jwt     the validated JWT of the current request, injected by Spring Security
@@ -99,7 +99,8 @@ public class RentalController {
             @ApiResponse(responseCode = "400", description = "Champ manquant ou invalide",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré", content = @Content),
-            @ApiResponse(responseCode = "500", description = "Échec de stockage de l'image", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            @ApiResponse(responseCode = "500", description = "Échec de stockage de l'image", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "413", description = "Image trop volumineuse", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(value = ApiRoutes.Rentals.ROOT, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ConfirmationResponse createRental(@AuthenticationPrincipal Jwt jwt, @Valid @ModelAttribute RentalRequest request) {
