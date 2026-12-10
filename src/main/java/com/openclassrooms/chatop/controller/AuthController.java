@@ -1,5 +1,6 @@
 package com.openclassrooms.chatop.controller;
 
+import com.openclassrooms.chatop.dto.ErrorResponse;
 import com.openclassrooms.chatop.dto.LoginRequest;
 import com.openclassrooms.chatop.dto.RegisterRequest;
 import com.openclassrooms.chatop.dto.TokenResponse;
@@ -7,6 +8,12 @@ import com.openclassrooms.chatop.dto.UserResponse;
 import com.openclassrooms.chatop.routes.ApiRoutes;
 import com.openclassrooms.chatop.service.AuthService;
 import com.openclassrooms.chatop.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -38,6 +45,12 @@ public class AuthController {
      * @param request the name, email and password of the user to create
      * @return the JWT to send back as a Bearer token in the Authorization header
      */
+    @Operation(summary = "Créer un compte utilisateur",
+            description = "Crée le compte et retourne un token JWT à utiliser dans l'en-tête Authorization (Bearer).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Compte créé, token retourné"),
+            @ApiResponse(responseCode = "400", description = "Champ invalide ou email déjà utilisé", content = @Content)
+    })
     @PostMapping(ApiRoutes.Auth.REGISTER)
     public TokenResponse register(@Valid @RequestBody RegisterRequest request) {
         final String token = authService.register(request.name(), request.email(), request.password());
@@ -53,6 +66,13 @@ public class AuthController {
      * @param request the email and password of the user
      * @return the JWT to send back as a Bearer token in the Authorization header
      */
+    @Operation(summary = "Authentifier un utilisateur",
+            description = "Vérifie l'email et le mot de passe, puis retourne un token JWT valable 24 heures.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Authentification réussie, token retourné"),
+            @ApiResponse(responseCode = "400", description = "Champ invalide ou manquant", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Email ou mot de passe incorrect", content = @Content)
+    })
     @PostMapping(ApiRoutes.Auth.LOGIN)
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         final String token = authService.login(request.email(), request.password());
@@ -63,14 +83,23 @@ public class AuthController {
      * Returns the authenticated user (GET "/api/auth/me").
      * <p>
      * The user is identified by the subject of the JWT sent in the Authorization header.
-     * Responds with 200 on success, or 401 if the token is missing or invalid.
+     * Responds with 200 on success, 401 if the token is missing or invalid, or 404 if the user is not found (account deleted).
      *
      * @param jwt the validated JWT of the current request, injected by Spring Security
      * @return the public view of the user, without the password
      */
+    @Operation(summary = "Récupérer l'utilisateur connecté",
+            description = "Retourne les informations de l'utilisateur identifié par le token JWT, sans son mot de passe.")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Utilisateur retourné"),
+            @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Utilisateur introuvable (compte supprimé)",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
     @GetMapping(ApiRoutes.Auth.ME)
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
-        Integer id = Integer.parseInt(jwt.getSubject());
+        int id = Integer.parseInt(jwt.getSubject());
         return UserResponse.from(userService.getUser(id));
     }
 }
