@@ -69,8 +69,9 @@ public class SecurityConfig {
     }
 
     /**
-     * Defines the access rules: registration, login and Swagger are public,
-     * every other route requires a valid JWT. Sessions are stateless.
+     * Defines the access rules: registration, login, Swagger, the uploaded pictures
+     * and the "/error" page are public, every other route requires a valid JWT.
+     * Sessions are stateless.
      *
      * @param http the Spring Security builder for the HTTP configuration
      * @return the configured filter chain

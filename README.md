@@ -51,14 +51,14 @@ du backend. Il faut donc le créer soi-même :
 1. Créer le dossier `config` à la racine du backend (à côté de `pom.xml`).
 2. Créer le fichier `application.properties` dans ce dossier.
 3. Y coller le contenu suivant, en remplaçant `MON_MOT_DE_PASSE` par le mot de passe de l'utilisateur `chatop_app` et
-   `MON_SECRET_JWT` par un secret au choix :
+   `MON_SECRET_JWT` par un secret encodé en Base64 (voir la commande ci-dessous) :
 
 ```properties
 # Base de données
 spring.datasource.url=jdbc:mysql://localhost:3306/chatop_db
 spring.datasource.username=chatop_app
 spring.datasource.password=MON_MOT_DE_PASSE
-# Secret de signature des tokens JWT (32 caractères minimum)
+# Secret de signature des tokens JWT (Base64, 32 octets minimum une fois décodé)
 jwt.secret=MON_SECRET_JWT
 # Dossier où sont enregistrées les images des locations
 storage.upload-dir=uploads
@@ -161,7 +161,7 @@ ng serve
 - `app.base-url` est configuré pour un usage local.
 - Surface et prix sont enregistrés sans décimales (`decimal(10,0)`).
 - Une image de plus de 1 Mo est refusée avec un code 413 et un message JSON.
-- Un token valide dont l'utilisateur a été supprimé provoque une erreur 500 à l'envoi d'un message.
+- Un token valide dont l'utilisateur a été supprimé provoque une erreur 500 à l'envoi d'un message ou à la création d'une location.
 
 ## 9. Structure du projet
 
