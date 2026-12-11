@@ -6,6 +6,7 @@ import com.openclassrooms.chatop.model.User;
 import com.openclassrooms.chatop.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -31,6 +32,7 @@ public class AuthService {
      * @return the token in its compact form, ready to be sent as a Bearer token
      * @throws EmailAlreadyUsedException if an account already uses this email
      */
+    @Transactional
     public String register(String name, String email, String rawPassword) {
         final String emailTrimmed = email.trim();
 

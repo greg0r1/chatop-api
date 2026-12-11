@@ -4,6 +4,7 @@ import com.openclassrooms.chatop.exception.RentalNotFoundException;
 import com.openclassrooms.chatop.model.Message;
 import com.openclassrooms.chatop.repository.MessageRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Business logic related to messages.
@@ -26,6 +27,7 @@ public class MessageService {
      * @param text     the content of the message
      * @throws RentalNotFoundException if no rental has this identifier
      */
+    @Transactional
     public void postMessage(Integer rentalId, Integer userId, String text) {
         /* throws if the rental does not exist */
         rentalService.getRental(rentalId);

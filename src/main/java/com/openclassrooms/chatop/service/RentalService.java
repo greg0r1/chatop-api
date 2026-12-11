@@ -7,6 +7,7 @@ import com.openclassrooms.chatop.exception.RentalNotFoundException;
 import com.openclassrooms.chatop.model.Rental;
 import com.openclassrooms.chatop.repository.RentalRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -30,6 +31,7 @@ public class RentalService {
      *
      * @return the list of rentals, empty if there are none
      */
+    @Transactional(readOnly = true)
     public List<Rental> getAll() {
         return rentalRepository.findAll();
     }
@@ -41,6 +43,7 @@ public class RentalService {
      * @return the matching rental
      * @throws RentalNotFoundException if no rental has this identifier
      */
+    @Transactional(readOnly = true)
     public Rental getRental(Integer id) {
         return rentalRepository.findById(id).orElseThrow(RentalNotFoundException::new);
     }
@@ -83,6 +86,7 @@ public class RentalService {
      * @throws RentalNotFoundException     if no rental has this identifier
      * @throws RentalAccessDeniedException if the user does not own the rental
      */
+    @Transactional
     public void updateRental(int rentalId, String name, BigDecimal surface, BigDecimal price, String description, int userId) {
         Rental rental = getRental(rentalId);
         if (rental.getOwnerId() != userId) {
