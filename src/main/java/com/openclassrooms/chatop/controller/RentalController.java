@@ -105,7 +105,7 @@ public class RentalController {
     @PostMapping(value = ApiRoutes.Rentals.ROOT, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ConfirmationResponse createRental(@AuthenticationPrincipal Jwt jwt, @Valid @ModelAttribute RentalRequest request) {
         int ownerId = Integer.parseInt(jwt.getSubject());
-        rentalService.createRental(request.name(), request.surface(), request.price(), request.description(), request.picture(), ownerId);
+        rentalService.createRental(request, ownerId);
         return new ConfirmationResponse(RENTAL_CREATED);
     }
 
@@ -133,7 +133,7 @@ public class RentalController {
     @PutMapping(value = ApiRoutes.Rentals.BY_ID, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ConfirmationResponse updateRental(@PathVariable int id, @AuthenticationPrincipal Jwt jwt, @Valid @ModelAttribute RentalUpdateRequest request) {
         int userId = Integer.parseInt(jwt.getSubject());
-        rentalService.updateRental(id, request.name(), request.surface(), request.price(), request.description(), userId);
+        rentalService.updateRental(id, request, userId);
         return new ConfirmationResponse(RENTAL_UPDATED);
     }
 }

@@ -1,5 +1,7 @@
 package com.openclassrooms.chatop.service;
 
+import com.openclassrooms.chatop.dto.LoginRequest;
+import com.openclassrooms.chatop.dto.RegisterRequest;
 import com.openclassrooms.chatop.exception.EmailAlreadyUsedException;
 import com.openclassrooms.chatop.exception.InvalidCredentialsException;
 import com.openclassrooms.chatop.model.User;
@@ -26,15 +28,14 @@ public class AuthService {
      * The email is trimmed before use, and the password is stored as a bcrypt hash,
      * never in clear text. The token is generated from the id given by the database.
      *
-     * @param name        the display name of the user
-     * @param email       the email of the user, which must not be used by another account
-     * @param rawPassword the password as typed by the user, before hashing
+     * @param request the display name of the user, an email not used by another account,
+     *                and the password as typed by the user, before hashing
      * @return the token in its compact form, ready to be sent as a Bearer token
      * @throws EmailAlreadyUsedException if an account already uses this email
      */
     @Transactional
-    public String register(String name, String email, String rawPassword) {
-        final String emailTrimmed = email.trim();
+    public String register(RegisterRequest request) {
+        final String emailTrimmed = request.email().trim();
 
         if (userRepository.existsByEmail(emailTrimmed)) {
             throw new EmailAlreadyUsedException();
@@ -42,8 +43,8 @@ public class AuthService {
 
         User user = new User();
         user.setEmail(emailTrimmed);
-        user.setPassword(passwordEncoder.encode(rawPassword));
-        user.setName(name);
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setName(request.name());
         final User savedUser = userRepository.save(user);
 
         return jwtService.generateToken(savedUser.getId());
@@ -56,16 +57,15 @@ public class AuthService {
      * bcrypt hash. Both an unknown email and a wrong password are reported the same way,
      * so that a caller cannot tell which of the two failed.
      *
-     * @param email       the email of the user
-     * @param rawPassword the password as typed by the user, before hashing
+     * @param request the email of the user and the password as typed, before hashing
      * @return the token in its compact form, ready to be sent as a Bearer token
      * @throws InvalidCredentialsException if no account matches the email address, or if the password does not match
      */
-    public String login(String email, String rawPassword) {
-        final String emailTrimmed = email.trim();
+    public String login(LoginRequest request) {
+        final String emailTrimmed = request.email().trim();
         User user = userRepository.findByEmail(emailTrimmed).orElseThrow(InvalidCredentialsException::new);
 
-        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new InvalidCredentialsException();
         }
 

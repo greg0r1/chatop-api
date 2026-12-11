@@ -55,7 +55,7 @@ public class MessageController {
     @PostMapping(ApiRoutes.Messages.ROOT)
     public ConfirmationResponse postMessage(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody MessageRequest request) {
         int userId = Integer.parseInt(jwt.getSubject());
-        messageService.postMessage(request.rentalId(), userId, request.message());
+        messageService.postMessage(request, userId);
 
         return new ConfirmationResponse(MESSAGE_SENT);
     }

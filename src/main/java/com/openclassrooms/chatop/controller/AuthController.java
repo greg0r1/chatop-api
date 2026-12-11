@@ -54,7 +54,7 @@ public class AuthController {
     })
     @PostMapping(ApiRoutes.Auth.REGISTER)
     public TokenResponse register(@Valid @RequestBody RegisterRequest request) {
-        final String token = authService.register(request.name(), request.email(), request.password());
+        final String token = authService.register(request);
         return new TokenResponse(token);
     }
 
@@ -76,7 +76,7 @@ public class AuthController {
     })
     @PostMapping(ApiRoutes.Auth.LOGIN)
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
-        final String token = authService.login(request.email(), request.password());
+        final String token = authService.login(request);
         return new TokenResponse(token);
     }
 
