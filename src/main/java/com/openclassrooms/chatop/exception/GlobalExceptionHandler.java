@@ -18,12 +18,12 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 public class GlobalExceptionHandler {
 
     /**
-     * Responds with 400 when the email is already used by another account.
+     * Responds with 409 when the email is already used by another account.
      */
     @ExceptionHandler(EmailAlreadyUsedException.class)
     public ResponseEntity<ErrorResponse> handleEmailUsed(EmailAlreadyUsedException ex) {
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
@@ -116,7 +116,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Responds with 403 when the authenticated user does not own the rental.
+     * Responds with 413 when the uploaded picture is too large.
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleSizeExceeded(MaxUploadSizeExceededException ex) {

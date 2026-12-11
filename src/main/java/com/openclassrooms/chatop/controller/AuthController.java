@@ -39,8 +39,8 @@ public class AuthController {
     /**
      * Creates a user account (POST "/api/auth/register") and returns a signed JWT for it.
      * <p>
-     * Responds with 200 on success, or 400 if the request body is invalid
-     * or if the email is already used by another account.
+     * Responds with 200 on success, 400 if the request body is invalid,
+     * or 409 if the email is already used by another account.
      *
      * @param request the name, email and password of the user to create
      * @return the JWT to send back as a Bearer token in the Authorization header
@@ -49,7 +49,8 @@ public class AuthController {
             description = "Crée le compte et retourne un token JWT à utiliser dans l'en-tête Authorization (Bearer).")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Compte créé, token retourné"),
-            @ApiResponse(responseCode = "400", description = "Champ invalide ou email déjà utilisé", content = @Content)
+            @ApiResponse(responseCode = "400", description = "Champ invalide", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Email déjà utilisé", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(ApiRoutes.Auth.REGISTER)
     public TokenResponse register(@Valid @RequestBody RegisterRequest request) {
@@ -70,8 +71,8 @@ public class AuthController {
             description = "Vérifie l'email et le mot de passe, puis retourne un token JWT valable 24 heures.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Authentification réussie, token retourné"),
-            @ApiResponse(responseCode = "400", description = "Champ invalide ou manquant", content = @Content),
-            @ApiResponse(responseCode = "401", description = "Email ou mot de passe incorrect", content = @Content)
+            @ApiResponse(responseCode = "400", description = "Champ invalide ou manquant", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Email ou mot de passe incorrect", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(ApiRoutes.Auth.LOGIN)
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
