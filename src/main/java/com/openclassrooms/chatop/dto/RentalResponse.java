@@ -28,15 +28,16 @@ public record RentalResponse(
      * Builds the response for a rental from its entity.
      *
      * @param rental the rental entity
+     * @param picturesUrl the base URL of the pictures, ending with a slash
      * @return the response to send to the client
      */
-    public static RentalResponse from(Rental rental) {
+    public static RentalResponse from(Rental rental, String picturesUrl) {
         return new RentalResponse(
                 rental.getId(),
                 rental.getName(),
                 rental.getSurface(),
                 rental.getPrice(),
-                rental.getPictureUrl(),
+                rental.getPictureName() == null ? null : picturesUrl + rental.getPictureName(),
                 rental.getDescription(),
                 rental.getOwnerId(),
                 rental.getCreatedAt(),

@@ -6,6 +6,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * A registered user.
+ */
 @Getter
 @Setter
 @Entity

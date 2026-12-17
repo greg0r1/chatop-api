@@ -19,11 +19,11 @@ import java.util.List;
 @Service
 public class RentalService {
     private final RentalRepository rentalRepository;
-    private final FileStorageService fileStorageService;
+    private final ImageStorage imageStorage;
 
-    public RentalService(RentalRepository rentalRepository, FileStorageService fileStorageService) {
+    public RentalService(RentalRepository rentalRepository, ImageStorage imageStorage) {
         this.rentalRepository = rentalRepository;
-        this.fileStorageService = fileStorageService;
+        this.imageStorage = imageStorage;
     }
 
     /**
@@ -58,15 +58,20 @@ public class RentalService {
      * @throws ImageStorageException if the picture cannot be written
      */
     public void createRental(RentalRequest request, int ownerId) {
-        String pictureUrl = fileStorageService.store(request.picture());
+        String pictureName = imageStorage.store(request.picture());
         Rental rental = new Rental();
         rental.setName(request.name());
         rental.setSurface(request.surface());
         rental.setPrice(request.price());
         rental.setDescription(request.description());
-        rental.setPictureUrl(pictureUrl);
+        rental.setPictureName(pictureName);
         rental.setOwnerId(ownerId);
-        rentalRepository.save(rental);
+        try {
+            rentalRepository.save(rental);
+        } catch (RuntimeException e) {
+            imageStorage.delete(pictureName);
+            throw e;
+        }
     }
 
     /**
@@ -89,6 +94,5 @@ public class RentalService {
         rental.setSurface(request.surface());
         rental.setPrice(request.price());
         rental.setDescription(request.description());
-        rentalRepository.save(rental);
     }
 }

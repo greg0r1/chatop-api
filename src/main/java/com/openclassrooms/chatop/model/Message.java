@@ -6,6 +6,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * A message sent by a user about a rental.
+ */
 @Getter
 @Setter
 @Entity

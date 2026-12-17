@@ -12,10 +12,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -33,11 +33,11 @@ public class MessageController {
     /**
      * Sends a message to the owner of a rental (POST "/api/messages").
      * <p>
-     * The sender is the authenticated user. Responds with 200 on success,
+     * The sender is the authenticated user. Responds with 201 on success,
      * 400 if the request body is invalid, 401 if the token is missing or invalid,
      * or 404 if the rental does not exist.
      *
-     * @param jwt     the validated JWT of the current request, injected by Spring Security
+     * @param userId the identifier of the authenticated user
      * @param request the identifier of the rental and the content of the message
      * @return a confirmation message
      */
@@ -45,7 +45,7 @@ public class MessageController {
             description = "Crée un message et retourne un message de confirmation.")
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Message enregistré"),
+            @ApiResponse(responseCode = "201", description = "Message enregistré"),
             @ApiResponse(responseCode = "400", description = "Champ manquant ou invalide",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré", content = @Content),
@@ -53,8 +53,8 @@ public class MessageController {
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(ApiRoutes.Messages.ROOT)
-    public ConfirmationResponse postMessage(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody MessageRequest request) {
-        int userId = Integer.parseInt(jwt.getSubject());
+    @ResponseStatus(HttpStatus.CREATED)
+    public ConfirmationResponse postMessage(@CurrentUserId int userId, @Valid @RequestBody MessageRequest request) {
         messageService.postMessage(request, userId);
 
         return new ConfirmationResponse(MESSAGE_SENT);

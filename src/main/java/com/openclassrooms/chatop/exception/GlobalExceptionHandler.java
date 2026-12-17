@@ -1,6 +1,7 @@
 package com.openclassrooms.chatop.exception;
 
 import com.openclassrooms.chatop.dto.ErrorResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -8,72 +9,29 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * Translates exceptions raised by the controllers and services into HTTP responses,
  * so that errors are returned with a proper status code and a JSON body.
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     /**
-     * Responds with 409 when the email is already used by another account.
+     * Responds to every business exception with the status it carries.
      */
-    @ExceptionHandler(EmailAlreadyUsedException.class)
-    public ResponseEntity<ErrorResponse> handleEmailUsed(EmailAlreadyUsedException ex) {
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ErrorResponse> handleApiException(ApiException ex) {
+        if (ex.getStatus().is5xxServerError()) {
+            log.error(ex.getMessage(), ex);
+        } else if (ex.getStatus() == HttpStatus.FORBIDDEN) {
+            log.warn("Access refused: {}", ex.getMessage());
+        }
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(new ErrorResponse(ex.getMessage()));
-    }
-
-    /**
-     * Responds with 400 when the image is invalid.
-     */
-    @ExceptionHandler(InvalidImageException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidImage(InvalidImageException ex) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(ex.getMessage()));
-    }
-
-    /**
-     * Responds with 500 when the picture cannot be written on the disk.
-     */
-    @ExceptionHandler(ImageStorageException.class)
-    public ResponseEntity<ErrorResponse> handleImageStorage(ImageStorageException ex) {
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(ex.getMessage()));
-    }
-
-    /**
-     * Responds with 401 when the email or the password is wrong.
-     */
-    @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex) {
-        return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponse(ex.getMessage()));
-    }
-
-    /**
-     * Responds with 404 when the requested user does not exist.
-     */
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(new ErrorResponse(ex.getMessage()));
-    }
-
-    /**
-     * Responds with 404 when the requested rental does not exist.
-     */
-    @ExceptionHandler(RentalNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleRentalNotFound(RentalNotFoundException ex) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
+                .status(ex.getStatus())
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
@@ -106,22 +64,22 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Responds with 403 when the authenticated user does not own the rental.
-     */
-    @ExceptionHandler(RentalAccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleAccessDenied(RentalAccessDeniedException ex) {
-        return ResponseEntity
-                .status(HttpStatus.FORBIDDEN)
-                .body(new ErrorResponse(ex.getMessage()));
-    }
-
-    /**
      * Responds with 413 when the uploaded picture is too large.
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleSizeExceeded(MaxUploadSizeExceededException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONTENT_TOO_LARGE)
-                .body(new ErrorResponse(ex.getMessage()));
+                .body(new ErrorResponse("Picture is too large"));
+    }
+
+    /**
+     * Responds with 400 when a path or query parameter cannot be converted to the expected type.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(ex.getName() + ": invalid value"));
     }
 }

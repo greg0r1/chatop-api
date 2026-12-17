@@ -15,11 +15,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -39,7 +39,7 @@ public class AuthController {
     /**
      * Creates a user account (POST "/api/auth/register") and returns a signed JWT for it.
      * <p>
-     * Responds with 200 on success, 400 if the request body is invalid,
+     * Responds with 201 on success, 400 if the request body is invalid,
      * or 409 if the email is already used by another account.
      *
      * @param request the name, email and password of the user to create
@@ -48,11 +48,12 @@ public class AuthController {
     @Operation(summary = "Créer un compte utilisateur",
             description = "Crée le compte et retourne un token JWT à utiliser dans l'en-tête Authorization (Bearer).")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Compte créé, token retourné"),
+            @ApiResponse(responseCode = "201", description = "Compte créé, token retourné"),
             @ApiResponse(responseCode = "400", description = "Champ invalide", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "409", description = "Email déjà utilisé", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(ApiRoutes.Auth.REGISTER)
+    @ResponseStatus(HttpStatus.CREATED)
     public TokenResponse register(@Valid @RequestBody RegisterRequest request) {
         final String token = authService.register(request);
         return new TokenResponse(token);
@@ -86,7 +87,7 @@ public class AuthController {
      * The user is identified by the subject of the JWT sent in the Authorization header.
      * Responds with 200 on success, 401 if the token is missing or invalid, or 404 if the user is not found (account deleted).
      *
-     * @param jwt the validated JWT of the current request, injected by Spring Security
+     * @param id the identifier of the authenticated user
      * @return the public view of the user, without the password
      */
     @Operation(summary = "Récupérer l'utilisateur connecté",
@@ -99,8 +100,7 @@ public class AuthController {
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @GetMapping(ApiRoutes.Auth.ME)
-    public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
-        int id = Integer.parseInt(jwt.getSubject());
+    public UserResponse me(@CurrentUserId int id) {
         return UserResponse.from(userService.getUser(id));
     }
 }

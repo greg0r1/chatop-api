@@ -1,9 +1,12 @@
 # ChâTop API
 
-ChâTop est un portail de location saisonnière qui met en relation des locataires avec des propriétaires dans une zone touristique.
-Cette API REST, développée avec Java 21 et Spring Boot, remplace les données fictives (Mockoon) utilisées jusqu'ici par le front-end Angular du portail.
+ChâTop est un portail de location saisonnière qui met en relation des locataires avec des propriétaires dans une zone
+touristique.
+Cette API REST, développée avec Java 21 et Spring Boot, remplace les données fictives (Mockoon) utilisées jusqu'ici par
+le front-end Angular du portail.
 
-Elle permet de créer un compte et de s'authentifier (JWT), de consulter, créer et modifier des locations, et d'envoyer un message au propriétaire d'une location.
+Elle permet de créer un compte et de s'authentifier (JWT), de consulter, créer et modifier des locations, et d'envoyer
+un message au propriétaire d'une location.
 
 ## Prérequis
 
@@ -95,7 +98,8 @@ Pour tester les routes protégées :
 
 ## 6. Premier parcours
 
-Ce parcours vérifie que l'API fonctionne de bout en bout. Il suppose une base vide : la première location créée aura donc l'identifiant 1.
+Ce parcours vérifie que l'API fonctionne de bout en bout. Il suppose une base vide : la première location créée aura
+donc l'identifiant 1.
 Lancer les commandes dans un terminal, l'application étant démarrée.
 
 1. Créer un compte. La réponse contient un token, à copier.
@@ -114,7 +118,8 @@ curl -X POST http://localhost:3001/api/auth/login \
   -d '{"email":"test@test.com","password":"password"}'
 ```
 
-3. Créer une location avec une image, en remplaçant `MON_TOKEN` par le token et `/chemin/vers/image.jpg` par une image de l'ordinateur :
+3. Créer une location avec une image, en remplaçant `MON_TOKEN` par le token et `/chemin/vers/image.jpg` par une image
+   de l'ordinateur :
 
 ```bash
 curl -X POST http://localhost:3001/api/rentals \
@@ -154,14 +159,19 @@ ng serve
 
 ## 8. Limites connues
 
-- Si l'enregistrement en base échoue après le stockage de l'image, le fichier reste sur le disque (image orpheline).
-- Le type d'image est contrôlé d'après le type MIME déclaré par le client.
+- Seules les images JPEG, PNG et WebP sont acceptées, d'après la signature du fichier ; l'image n'est pas décodée.
 - Aucune longueur minimale n'est imposée au mot de passe.
 - `storage.upload-dir` est un chemin relatif au dossier de lancement ; en production, utiliser un chemin absolu.
 - `app.base-url` est configuré pour un usage local.
-- Surface et prix sont enregistrés sans décimales (`decimal(10,0)`).
+- Surface et prix sont des nombres entiers : le schéma fourni les stocke en `decimal(10,0)` et l'API refuse les
+  décimales (400). Le formulaire du front permet pourtant d'en saisir.
+- Les créations (inscription, location, message) répondent `201`, alors que Mockoon répond `200` ; le front accepte
+  les deux.
+- Le mot de passe est limité à 72 octets (limite de bcrypt).
+- Le schéma fourni n'impose presque aucune colonne obligatoire : le contrôle est fait par l'API.
 - Une image de plus de 1 Mo est refusée avec un code 413 et un message JSON.
-- Un token valide dont l'utilisateur a été supprimé provoque une erreur 500 à l'envoi d'un message ou à la création d'une location.
+- Un token valide dont l'utilisateur a été supprimé provoque une erreur 500 à l'envoi d'un message ou à la création
+  d'une location.
 
 ## 9. Structure du projet
 
@@ -174,5 +184,5 @@ Le code est dans `src/main/java/com/openclassrooms/chatop` :
 - `model` : entités JPA (utilisateurs, locations, messages).
 - `dto` : objets des corps de requêtes et de réponses.
 - `exception` : erreurs métier et gestion globale des erreurs HTTP.
-- `config` : sécurité (Spring Security, JWT), documentation OpenAPI et accès aux images.
+- `config` : sécurité (Spring Security, JWT), documentation OpenAPI, accès aux images et propriétés de configuration.
 - `routes` : constantes des URL de l'API.

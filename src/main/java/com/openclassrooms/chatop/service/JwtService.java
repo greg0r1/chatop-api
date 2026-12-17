@@ -1,6 +1,6 @@
 package com.openclassrooms.chatop.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.openclassrooms.chatop.config.JwtProperties;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -11,17 +11,17 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 
+/**
+ * Issues the signed JWTs.
+ */
 @Service
 public class JwtService {
     private final JwtEncoder jwtEncoder;
     private final long expirationSeconds;
 
-    public JwtService(JwtEncoder jwtEncoder, @Value("${jwt.expiration}") long expirationSeconds) {
+    public JwtService(JwtEncoder jwtEncoder, JwtProperties properties) {
         this.jwtEncoder = jwtEncoder;
-        if (expirationSeconds <= 0) {
-            throw new IllegalArgumentException("jwt.expiration must be greater than 0");
-        }
-        this.expirationSeconds = expirationSeconds;
+        this.expirationSeconds = properties.expiration();
     }
 
     /**

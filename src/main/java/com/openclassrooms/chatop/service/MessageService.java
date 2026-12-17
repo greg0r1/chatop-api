@@ -4,6 +4,7 @@ import com.openclassrooms.chatop.dto.MessageRequest;
 import com.openclassrooms.chatop.exception.RentalNotFoundException;
 import com.openclassrooms.chatop.model.Message;
 import com.openclassrooms.chatop.repository.MessageRepository;
+import com.openclassrooms.chatop.repository.RentalRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,11 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MessageService {
     private final MessageRepository messageRepository;
-    private final RentalService rentalService;
+    private final RentalRepository rentalRepository;
 
-    public MessageService(MessageRepository messageRepository, RentalService rentalService) {
+    public MessageService(MessageRepository messageRepository, RentalRepository rentalRepository) {
         this.messageRepository = messageRepository;
-        this.rentalService = rentalService;
+        this.rentalRepository = rentalRepository;
     }
 
     /**
@@ -29,8 +30,9 @@ public class MessageService {
      */
     @Transactional
     public void postMessage(MessageRequest request, int userId) {
-        /* throws if the rental does not exist */
-        rentalService.getRental(request.rentalId());
+        if (!rentalRepository.existsById(request.rentalId())) {
+            throw new RentalNotFoundException();
+        }
         Message message = new Message();
         message.setRentalId(request.rentalId());
         message.setUserId(userId);

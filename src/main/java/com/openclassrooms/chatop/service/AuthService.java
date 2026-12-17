@@ -6,10 +6,14 @@ import com.openclassrooms.chatop.exception.EmailAlreadyUsedException;
 import com.openclassrooms.chatop.exception.InvalidCredentialsException;
 import com.openclassrooms.chatop.model.User;
 import com.openclassrooms.chatop.repository.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Registration and login of the users.
+ */
 @Service
 public class AuthService {
     private final UserRepository userRepository;
@@ -45,7 +49,13 @@ public class AuthService {
         user.setEmail(emailTrimmed);
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setName(request.name());
-        final User savedUser = userRepository.save(user);
+        final User savedUser;
+        try {
+            savedUser = userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            // another request registered the same email after the check above
+            throw new EmailAlreadyUsedException();
+        }
 
         return jwtService.generateToken(savedUser.getId());
     }

@@ -3,7 +3,6 @@ package com.openclassrooms.chatop.config;
 import com.openclassrooms.chatop.exception.ImageStorageException;
 import com.openclassrooms.chatop.routes.ApiRoutes;
 import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -19,8 +18,8 @@ import java.nio.file.Path;
 public class WebMvcConfig implements WebMvcConfigurer {
     private final String uploadDir;
 
-    public WebMvcConfig(@Value("${storage.upload-dir}") String uploadDir) {
-        this.uploadDir = uploadDir;
+    public WebMvcConfig(StorageProperties properties) {
+        this.uploadDir = properties.uploadDir();
     }
 
     /**

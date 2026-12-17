@@ -2,7 +2,6 @@ package com.openclassrooms.chatop.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.openclassrooms.chatop.routes.ApiRoutes;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -33,11 +32,11 @@ public class SecurityConfig {
     /**
      * Builds the HMAC key used to sign and verify the JWTs.
      *
-     * @param secret the Base64-encoded secret, read from the "jwt.secret" property
+     * @param properties the JWT settings, holding the Base64-encoded secret
      * @throws IllegalArgumentException if the decoded secret is shorter than 32 bytes
      */
-    public SecurityConfig(@Value("${jwt.secret}") String secret) {
-        byte[] keyBytes = Base64.getDecoder().decode(secret);
+    public SecurityConfig(JwtProperties properties) {
+        byte[] keyBytes = Base64.getDecoder().decode(properties.secret());
         if (keyBytes.length < 32) {
             throw new IllegalArgumentException("jwt.secret must be at least 32 bytes");
         }

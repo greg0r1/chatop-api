@@ -34,6 +34,9 @@ public final class ApiRoutes {
         }
     }
 
+    /**
+     * Public path of the uploaded pictures.
+     */
     public static final class Uploads {
         public static final String ROOT = "/uploads";
 
@@ -41,6 +44,9 @@ public final class ApiRoutes {
         }
     }
 
+    /**
+     * Rental routes.
+     */
     public static final class Rentals {
         private static final String BASE = "/api/rentals";
         public static final String ROOT = BASE;               // GET (list) and POST
@@ -50,6 +56,9 @@ public final class ApiRoutes {
         }
     }
 
+    /**
+     * User routes.
+     */
     public static final class Users {
         public static final String BY_ID = "/api/user/{id}";
 
@@ -57,6 +66,9 @@ public final class ApiRoutes {
         }
     }
 
+    /**
+     * Message routes.
+     */
     public static final class Messages {
         public static final String ROOT = "/api/messages";
 

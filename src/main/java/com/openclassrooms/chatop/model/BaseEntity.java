@@ -11,6 +11,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+/**
+ * Fields common to every entity: identifier and creation and update dates.
+ */
 @Getter
 @MappedSuperclass
 public abstract class BaseEntity {

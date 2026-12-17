@@ -11,8 +11,10 @@
 	<groupId>com.openclassrooms</groupId>
 	<artifactId>chatop</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>chatop</name>
+	<description>API REST du portail de location saisonnière ChâTop</description>
+	<!-- Balises vides volontaires : sans elles, le projet hériterait de la licence,
+	     des développeurs et du dépôt Git du parent Spring Boot. -->
 	<url/>
 	<licenses>
 		<license/>

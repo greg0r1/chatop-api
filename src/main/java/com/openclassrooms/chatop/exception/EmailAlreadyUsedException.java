@@ -1,8 +1,13 @@
 package com.openclassrooms.chatop.exception;
 
-public class EmailAlreadyUsedException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+/**
+ * Thrown when another account already uses the email (409).
+ */
+public class EmailAlreadyUsedException extends ApiException {
 
     public EmailAlreadyUsedException() {
-        super("Email already exists");
+        super(HttpStatus.CONFLICT, "Email already exists");
     }
 }

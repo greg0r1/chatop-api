@@ -8,6 +8,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/**
+ * A rental offered by a user.
+ */
 @Getter
 @Setter
 @Entity
@@ -20,10 +23,10 @@ public class Rental extends BaseEntity {
     private BigDecimal price;
 
     @Column(name = "picture")
-    private String pictureUrl;
+    private String pictureName;
 
     private String description;
 
     @Column(name = "owner_id", nullable = false)
-    private int ownerId;
+    private Integer ownerId;
 }
